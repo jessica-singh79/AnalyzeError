@@ -31,24 +31,36 @@ app.post('/analyze-error', async (req, res) => {
       });
     }
 
-    const prompt = `You are a senior automation engineer debugging an n8n workflow.
+    const prompt = `You are an expert n8n workflow automation debugger with deep knowledge of APIs, authentication, and common integration issues.
 
-Given this error:
-- Workflow: ${workflow}
-- Failed Node: ${node} (type: ${nodeType})
-- Error: ${errorMessage}
+Analyze this n8n workflow error:
+- Workflow/Task: ${workflow}
+- Failed Node: ${node}
+- Node Type: ${nodeType || 'Unknown'}
+- Error Message: ${errorMessage}
 - HTTP Status: ${httpStatus || 'N/A'}
-- Execution ID: ${executionId || 'N/A'}
 
-Respond in this exact format:
+Provide a detailed, actionable analysis in this EXACT format:
 
-**What happened:** [1 sentence]
-**Why it happened:** [1-2 sentences]
-**Will retrying help?** [Yes/No + why]
-**How to fix:** [Specific steps]
-**Prevention:** [One improvement]
+**What happened:** [One clear sentence explaining the error]
 
-Be concise. No fluff.`;
+**Why it happened:** [2-3 specific reasons this error occurs. Be concrete - mention specific things like "API key format", "token expiration", "incorrect auth header type", etc.]
+
+**Will retrying help?** [Yes/No + brief explanation. If No, explain why. If Yes, explain when/how]
+
+**How to fix:** [3-5 numbered, specific steps. Include things like "Click the node → Settings → Authentication", "Check if your token starts with 'Bearer'", "Verify the API endpoint URL", etc.]
+
+**Prevention:** [1-2 concrete tips to avoid this in the future]
+
+CRITICAL RULES:
+- Be SPECIFIC, not generic
+- Mention actual UI elements ("Settings tab", "Credentials dropdown")
+- Reference specific technical details (auth types, header formats, common API patterns)
+- If it's an auth error, explain WHICH auth method might be wrong
+- If it's a 404, explain what resource is missing
+- If it's a timeout, give actual timeout values to try
+- Use real examples
+- Do NOT say generic things like "verify credentials" without explaining HOW`;
 
     const completion = await openai.chat.completions.create({
       model: 'gpt-4o-mini',
@@ -75,7 +87,6 @@ Be concise. No fluff.`;
         timestamp: timestamp || new Date().toISOString()
       }
     });
-
   } catch (error) {
     console.error('Error analyzing:', error);
 
